@@ -1,0 +1,583 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Heritage of Persia</title>
+<style>
+:root{--ink:#f7f0df;--muted:#c7bda8;--bg:#151d25;--panel:#202d37;--panel2:#293944;--gold:#e4b85c;--teal:#53b6a7;--red:#c76a62;--blue:#6e9fc8;--line:#45545b}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 50% -20%,#344652 0,#151d25 55%);color:var(--ink);font:16px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
+button{font:inherit;cursor:pointer;border:0;border-radius:12px;padding:11px 16px;font-weight:700;transition:.18s}
+button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.wrap{max-width:1120px;margin:auto;padding:24px}
+header{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:22px}
+.brand small{color:var(--gold);letter-spacing:.18em;text-transform:uppercase;font-weight:800;font-size:11px}
+h1{font-family:Georgia,serif;font-size:clamp(28px,5vw,46px);line-height:1.05;margin:5px 0}
+.tagline{color:var(--muted);margin:0}
+.pill{border:1px solid #627078;color:var(--muted);border-radius:999px;padding:7px 12px;font-size:12px}
+.tabs{display:flex;flex-wrap:wrap;gap:9px;margin:20px 0}
+.tab{background:#26343d;color:#c6d0d0;border:1px solid #53616a;padding:10px 15px}
+.tab[data-tab="game"]{border-bottom:3px solid var(--teal)}.tab[data-tab="provinces"]{border-bottom:3px solid var(--gold)}.tab[data-tab="rules"]{border-bottom:3px solid #b77c9d}
+.tab.active{background:#f0e5cc;color:#1b2730;border-color:#f0e5cc;box-shadow:0 4px 18px #0005}
+.panel{background:linear-gradient(145deg,#263640,#1d2932);border:1px solid #46565e;border-radius:20px;padding:20px;box-shadow:0 18px 45px #0003}
+.hidden{display:none!important}.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}.between{justify-content:space-between}
+.modebar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}.mode{background:#354650;color:#d9e2dd}.mode.active{background:var(--gold);color:#242b2d}
+.ai-settings{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 17px;padding:11px 13px;background:#1a2932;border:1px solid #455963;border-radius:12px}.ai-settings label{font-weight:800;color:#e8d8b7}.ai-settings select{background:#354852;color:#f7f0df;border:1px solid #687c84;border-radius:9px;padding:8px 11px;font:inherit}.ai-settings .hint{flex:1;min-width:180px}
+.primary{background:var(--teal);color:#102a2a}.secondary{background:#e8d8b7;color:#332b20}.ghost{background:#354650;color:var(--ink);border:1px solid #64737a}
+.layout{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(260px,.7fr);gap:16px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
+.stat{background:#18242c;border:1px solid #41525b;border-radius:13px;padding:10px}.stat b{display:block;font-size:22px;color:var(--gold)}
+.stat span{font-size:12px;color:var(--muted)}
+.board{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;background:#1a2934;padding:12px;border-radius:16px;border:1px solid #53636b}
+.colbtn{background:#30424c;color:#d9e4e0;padding:7px 2px;font-size:12px;border:1px solid #52646c}
+.cells{display:flex;flex-direction:column;gap:7px}.cell{aspect-ratio:1;border-radius:50%;background:#101a21;border:2px solid #42535d;display:grid;place-items:center;font-size:clamp(15px,3vw,24px);font-weight:900;color:#14232a}
+.cell.p1{background:#e4b85c;border-color:#ffe0a0}.cell.p2{background:#66a9d0;border-color:#b6e2ff}
+.playerline{display:flex;gap:8px;align-items:center}.dot{width:12px;height:12px;border-radius:50%;display:inline-block;background:var(--gold)}.dot.blue{background:#66a9d0}
+.hint{color:var(--muted);font-size:13px}.side h2,.panel h2{font-family:Georgia,serif;margin:0 0 8px}
+.turnbox{background:#18252d;border:1px solid #41535c;border-radius:14px;padding:14px;margin:12px 0}
+.translation-tip{margin:12px 0;padding:12px;background:#172832;border:1px solid #536a73;border-radius:13px;display:grid;gap:8px}
+.translation-tip-title{font-weight:800;color:#f0d7a0}.translation-tip-copy{font-size:12px;color:var(--muted);margin:0}
+.translation-input{width:100%;min-height:64px;resize:vertical;border:1px solid #637984;border-radius:9px;background:#0f1e27;color:var(--ink);font:14px/1.45 system-ui,sans-serif;padding:9px;direction:ltr}
+.translation-result{display:none;background:#f5eddb;color:#253039;border-radius:9px;padding:12px;direction:rtl;text-align:right;font:16px/1.8 Tahoma,Arial,sans-serif;white-space:pre-wrap}
+.translation-result.visible{display:block}.translation-status{min-height:18px;font-size:12px;color:#d9c99f}
+.translation-actions{display:flex;gap:8px;flex-wrap:wrap}.translation-actions button{flex:1;min-width:145px}
+.postgame-translations{margin-top:14px;padding:14px;background:#172832;border:1px solid #536a73;border-radius:14px}.postgame-translations h2{margin:0 0 5px;font:700 20px Georgia,serif;color:#f0d7a0}.postgame-translation-list{display:grid;gap:9px;margin:12px 0}.saved-translation-item{padding:10px;border:1px solid #4d626b;border-radius:10px;background:#10212a}.saved-translation-source{font-size:13px;font-weight:700;overflow-wrap:anywhere}.saved-translation-owner{font-size:11px;color:#aab8b8;margin-top:3px}.saved-translation-fa{margin-top:7px;padding:8px;border-radius:8px;background:#f5eddb;color:#253039;text-align:right;direction:rtl;font:15px/1.8 Tahoma,Arial,sans-serif;white-space:pre-wrap}.saved-translation-error{font-size:12px;color:#f0a29b;margin-top:6px}
+.answerlist{display:grid;gap:8px;margin:14px 0}.answer{background:#354852;color:#f7f0df;text-align:left;border:1px solid #64747a}.answer:hover{background:#435d68}.answer:disabled{opacity:.55;cursor:default}
+.feedback{min-height:28px;font-weight:700;margin:8px 0}.correct{color:#8fdbb9}.wrong{color:#f0a29b}
+.province-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:9px;margin-top:14px}
+.province{background:#1b2932;border:1px solid #43545d;border-radius:12px;padding:11px}.province b{color:var(--gold);display:block}.province small{color:var(--muted)}
+.rulesgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:12px}
+.rule{background:#1a2831;border:1px solid #43545d;border-radius:13px;padding:14px}
+footer{color:#81939a;text-align:center;font-size:12px;padding:22px}
+/* Landing screen */
+.home-hero{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(300px,.95fr);gap:22px;align-items:center;padding:clamp(20px,4vw,38px)}
+.home-kicker{display:inline-flex;align-items:center;gap:8px;color:var(--gold);font-size:12px;font-weight:800;letter-spacing:.15em;text-transform:uppercase}
+.home-hero h2{font:clamp(30px,5vw,48px)/1.08 Georgia,serif;margin:12px 0}
+.home-copy{color:#d2c9b8;max-width:560px;margin:0 0 20px}
+.home-actions{display:flex;flex-wrap:wrap;gap:10px;margin:20px 0}
+.home-feature-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.feature-chip{border:1px solid #53656c;background:#1a2932;color:#d4d7cf;padding:7px 10px;border-radius:999px;font-size:12px}
+.preview-shell{background:linear-gradient(145deg,#172630,#111c24);border:1px solid #53646c;border-radius:19px;padding:15px;box-shadow:0 18px 48px #0005;transform:rotate(1deg)}
+.preview-top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px}
+.preview-label{font-size:11px;letter-spacing:.13em;text-transform:uppercase;color:#b8c5c2;font-weight:800}
+.preview-status{font-size:10px;border-radius:999px;padding:5px 8px;background:#24453f;color:#a8e1c9}
+.preview-columns{display:grid;grid-template-columns:repeat(6,1fr);gap:7px;background:#21323d;padding:9px;border-radius:12px;border:1px solid #4b606a}
+.preview-col{display:grid;gap:6px}.preview-disc{aspect-ratio:1;border-radius:50%;background:#101a21;border:1.5px solid #52646c}
+.preview-disc.gold{background:var(--gold);border-color:#ffe0a0}.preview-disc.blue{background:#66a9d0;border-color:#b6e2ff}
+.preview-q{margin-top:11px;background:#263944;border:1px solid #536771;border-radius:12px;padding:11px}
+.preview-q small{color:var(--gold);font-weight:800;text-transform:uppercase;letter-spacing:.09em;font-size:10px}
+.preview-q strong{display:block;font:16px/1.3 Georgia,serif;margin:4px 0 9px}
+.preview-options{display:grid;grid-template-columns:1fr 1fr;gap:6px}.preview-option{font-size:11px;background:#354a55;color:#dbe3dc;border-radius:7px;padding:6px 8px}
+.app-shell{animation:screenIn .35s ease both}
+.new-game-flash{animation:newGameFlash .95s ease both}
+.new-game-flash .board{animation:boardPop .75s cubic-bezier(.2,.8,.2,1) both}
+.new-game-notice{display:inline-flex;align-items:center;gap:7px;background:#294e47;color:#b9f1d8;border:1px solid #4f927e;border-radius:999px;padding:6px 11px;font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;animation:noticeIn .9s ease both}
+@keyframes newGameFlash{0%{box-shadow:0 0 0 0 #e4b85c00}25%{box-shadow:0 0 0 5px #e4b85c66}100%{box-shadow:0 18px 45px #0003}}
+@keyframes boardPop{0%{transform:scale(.97);filter:brightness(1.7)}55%{transform:scale(1.01)}100%{transform:scale(1);filter:brightness(1)}}
+@keyframes noticeIn{0%{opacity:0;transform:translateY(-5px)}25%{opacity:1;transform:translateY(0)}85%{opacity:1}100%{opacity:.9}}
+@keyframes screenIn{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:760px){.layout{grid-template-columns:1fr}.wrap{padding:15px}.panel{padding:15px}.stats{grid-template-columns:repeat(3,1fr)}.home-hero{grid-template-columns:1fr}.preview-shell{transform:none}}
+
+/* Province discovery map animation */
+.province-map-overlay{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;padding:clamp(12px,3vw,28px);background:rgba(5,12,17,.82);backdrop-filter:blur(8px);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .32s ease,visibility .32s ease}
+.province-map-overlay.hidden{display:none!important}.province-map-overlay.show{opacity:1;visibility:visible;pointer-events:auto}
+.map-card{--marker-color:#e4b85c;--marker-glow:rgba(228,184,92,.42);width:min(100%,860px);overflow:hidden;border:1px solid #718088;border-radius:22px;background:linear-gradient(145deg,#263a43,#17252d 75%);box-shadow:0 28px 90px #0009;transform:translateY(22px) scale(.96);transition:transform .48s cubic-bezier(.2,.8,.2,1)}
+.province-map-overlay.show .map-card{transform:translateY(0) scale(1)}.map-card.p2{--marker-color:#77c7f1;--marker-glow:rgba(102,169,208,.48)}
+.map-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:17px 20px 10px}.map-head-copy{display:grid;gap:2px}.map-eyebrow{color:var(--gold);font-size:10px;font-weight:900;letter-spacing:.18em;text-transform:uppercase}.map-head strong{font:clamp(23px,4vw,32px)/1.1 Georgia,serif;color:#f7f0df}
+.map-close{flex:0 0 auto;background:#344852;border:1px solid #62747c;color:#f7f0df;border-radius:50%;width:38px;height:38px;padding:0;font-size:21px;line-height:1}.map-stage{padding:0 12px 10px;overflow:hidden}
+.map-art{display:block;width:100%;height:auto;max-height:min(70vh,580px);filter:drop-shadow(0 10px 24px #0005);transform-origin:50% 52%}.province-map-overlay.show .map-art{animation:iranMapZoom 2.35s cubic-bezier(.2,.7,.25,1) both}
+.map-marker-pulse{fill:none;stroke:var(--marker-color);stroke-width:3;opacity:0;transform-box:fill-box;transform-origin:center}.province-map-overlay.show .map-marker-pulse{animation:markerPulse 1.45s ease-out .72s 2}
+.map-marker-core{fill:var(--marker-color);stroke:#fff4d8;stroke-width:3;filter:drop-shadow(0 0 9px var(--marker-glow));opacity:0;transform-box:fill-box;transform-origin:center}.province-map-overlay.show .map-marker-core{animation:markerAppear .55s cubic-bezier(.2,1.5,.4,1) .68s both}
+.map-marker-label{font:800 18px system-ui,sans-serif;fill:#fff6df;paint-order:stroke;stroke:#18262d;stroke-width:5px;stroke-linejoin:round;opacity:0}.province-map-overlay.show .map-marker-label{animation:markerLabel .4s ease .9s both}
+.map-foot{display:flex;align-items:center;justify-content:center;gap:8px;padding:0 18px 17px;color:#cbd4ce;font-size:12px;text-align:center}.map-foot-dot{width:10px;height:10px;border-radius:50%;background:var(--marker-color);box-shadow:0 0 12px var(--marker-glow)}.map-source{color:#92a59f;font-size:11px}
+@keyframes iranMapZoom{0%{transform:scale(.88)}48%{transform:scale(1.055)}100%{transform:scale(1.015)}}@keyframes markerAppear{0%{opacity:0;transform:scale(.1)}75%{opacity:1;transform:scale(1.35)}100%{opacity:1;transform:scale(1)}}@keyframes markerPulse{0%{opacity:.9;transform:scale(.45)}100%{opacity:0;transform:scale(2.4)}}@keyframes markerLabel{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){.province-map-overlay,.map-card{transition:none}.province-map-overlay.show .map-art,.province-map-overlay.show .map-marker-pulse,.province-map-overlay.show .map-marker-core,.province-map-overlay.show .map-marker-label{animation:none;opacity:1}.map-marker-pulse{opacity:.25}}
+
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important}}
+</style></head>
+<body><main class="wrap">
+<header><div class="brand"><small>31 provinces · one heritage</small><h1>The Heritage of Persia</h1><p class="tagline">A strategy game celebrating Iran’s history, arts, literature and living traditions.</p></div><div class="pill">Playable prototype · v10</div></header>
+<section id="home-screen" class="panel home-hero">
+ <div>
+  <div class="home-kicker">✦ 31 provinces · one heritage</div>
+  <h2>Every move tells a story.</h2>
+  <p class="home-copy">Discover Iran through its poets, historic landmarks, music, crafts, food and traditions — then outplay your rival in a connect-four strategy challenge.</p>
+  <div class="home-actions"><button id="start-game" class="primary">Start playing <span aria-hidden="true">→</span></button><button id="home-howto" class="ghost">How to play</button></div>
+  <div class="home-feature-row"><span class="feature-chip">Player vs AI</span><span class="feature-chip">Local 2-player</span><span class="feature-chip">Culture & history questions</span><span class="feature-chip">Honour scoring</span></div>
+ </div>
+ <div class="preview-shell" aria-label="Preview of the game board and a sample province question">
+  <div class="preview-top"><span class="preview-label">A glimpse of the game</span><span class="preview-status">● Sample match</span></div>
+  <div class="preview-columns">
+   <div class="preview-col"><i class="preview-disc"></i><i class="preview-disc"></i><i class="preview-disc"></i><i class="preview-disc"></i><i class="preview-disc"></i></div>
+   <div class="preview-col"><i class="preview-disc"></i><i class="preview-disc blue"></i><i class="preview-disc"></i><i class="preview-disc"></i><i class="preview-disc"></i></div>
+   <div class="preview-col"><i class="preview-disc"></i><i class="preview-disc gold"></i><i class="preview-disc blue"></i><i class="preview-disc"></i><i class="preview-disc"></i></div>
+   <div class="preview-col"><i class="preview-disc"></i><i class="preview-disc gold"></i><i class="preview-disc"></i><i class="preview-disc"></i><i class="preview-disc"></i></div>
+   <div class="preview-col"><i class="preview-disc"></i><i class="preview-disc"></i><i class="preview-disc"></i><i class="preview-disc"></i><i class="preview-disc"></i></div>
+   <div class="preview-col"><i class="preview-disc"></i><i class="preview-disc"></i><i class="preview-disc"></i><i class="preview-disc"></i><i class="preview-disc"></i></div>
+  </div>
+  <div class="preview-q"><small>Province drawn · Fars · Literature</small><strong>Which celebrated Persian lyric poet is buried in Shiraz?</strong><div class="preview-options"><span class="preview-option">Hafez</span><span class="preview-option">Ferdowsi</span><span class="preview-option">Attar</span><span class="preview-option">Baba Taher</span></div></div>
+ </div>
+</section>
+<div id="app-shell" class="app-shell hidden">
+<nav class="tabs" aria-label="Main sections"><button class="tab" data-tab="home">⌂ Home</button><button class="tab active" data-tab="game">⚔ Game</button><button class="tab" data-tab="provinces">✦ Provinces</button><button class="tab" data-tab="rules">▤ How to play</button></nav>
+<section id="game" class="panel">
+<div class="row between"><div><h2>Choose your challenge</h2><div class="hint">Answer a province question to place your marker on the board.</div><div id="new-game-notice" class="new-game-notice hidden">✦ New game · Ready to play</div></div><button id="newgame" class="ghost">↻ New game</button></div>
+<div class="modebar"><button class="mode active" data-mode="ai">Player vs AI</button><button class="mode" data-mode="pvp">Player vs Player</button></div>
+<div class="ai-settings" id="ai-settings">
+ <label for="ai-difficulty">AI difficulty</label>
+ <select id="ai-difficulty" aria-describedby="difficulty-help">
+  <option value="easy">Easy · casual</option>
+  <option value="medium" selected>Medium · tactical</option>
+  <option value="hard">Hard · strategic</option>
+ </select>
+ <span id="difficulty-help" class="hint">Medium looks for immediate wins, blocks threats and plans a few moves ahead.</span>
+</div>
+<div class="layout"><div>
+<div class="stats"><div class="stat"><b id="score1">0</b><span id="name1">You · Honour</span></div><div class="stat"><b id="score2">0</b><span id="name2">AI · Honour</span></div><div class="stat"><b id="turnnum">1</b><span>Turn</span></div></div>
+<div class="board" id="board" aria-label="Six column game board"></div>
+<p class="hint">Choose a column. A province is drawn at random, then one of its 10 culture-and-heritage questions appears.</p>
+
+<div class="row between"><div class="playerline"><i class="dot"></i><b id="current">Your turn</b></div><span class="hint">Connect four to win</span></div>
+</div>
+<aside class="side"><div class="turnbox"><h2 id="questiontitle">Your move</h2><p id="questionprompt" class="hint">Select any column with an empty space to begin.</p><div id="answers" class="answerlist"></div>
+<div id="translation-tip" class="translation-tip hidden">
+ <div class="translation-tip-title">Need help understanding the English?</div>
+ <p class="translation-tip-copy">Highlight an unfamiliar word or sentence in the box below, or edit the text directly. Spend 5 Honour for an instant Persian translation, or save the selected text for a free translation after the match. The correct answer will never be revealed.</p>
+ <textarea id="translation-text" class="translation-input" maxlength="450" aria-label="Word or sentence to translate or save"></textarea>
+ <div class="translation-actions">
+  <button id="translate-button" class="ghost" type="button">Get translation · 5 Honour</button>
+  <button id="save-translation-button" class="secondary" type="button">Save selected text for after game · Free</button>
+ </div>
+ <div id="translation-queue-count" class="translation-status" aria-live="polite">No saved words or sentences yet.</div>
+ <div id="translation-status" class="translation-status" aria-live="polite"></div>
+ <div id="translation-result" class="translation-result" dir="rtl" lang="fa"></div>
+</div>
+<div id="feedback" class="feedback" aria-live="polite"></div><button id="continue" class="primary hidden">Continue</button></div>
+<section id="postgame-translations" class="postgame-translations hidden" aria-live="polite">
+ <h2>Translation Notebook</h2>
+ <p class="hint">Words and sentences saved during the match appear here. Translate them now for free — no Honour required.</p>
+ <div id="postgame-translation-list" class="postgame-translation-list"></div>
+ <button id="translate-saved-button" class="primary" type="button">Translate saved items</button>
+ <div id="postgame-translation-status" class="translation-status"></div>
+</section>
+<p class="hint">Honour is awarded for correct answers. If the board fills without a Connect Four, the player with more Honour wins.</p></aside>
+</div></section>
+<section id="provinces" class="panel hidden"><h2>Iran’s 31 provinces</h2><p class="hint">Each province has 10 questions about its history, architecture, literature, music, crafts, food and living traditions.</p><div id="provincegrid" class="province-grid"></div></section>
+<section id="rules" class="panel hidden"><h2>How to play</h2><div class="rulesgrid">
+<div class="rule"><b>1 · Choose a column</b><p class="hint">Pick one of the six columns. One column may secretly become a trapdoor during the match. The game randomly selects one of Iran’s 31 provinces.</p></div>
+<div class="rule"><b>2 · Answer the question</b><p class="hint">Each province has 10 questions focused on cultural heritage: historic sites, people, literature, music, crafts, food and traditions. There are no capital or location questions. A correct answer earns Honour and places your marker, unless the selected column is the active trapdoor.</p></div>
+<div class="rule"><b>3 · Make a line</b><p class="hint">Connect four markers horizontally, vertically, or diagonally to win immediately.</p></div>
+<div class="rule"><b>4 · Honour tiebreaker</b><p class="hint">If all spaces fill without four in a row, the player with more Honour wins.</p></div>
+<div class="rule"><b>Game modes and AI difficulty</b><p class="hint">Player vs AI offers Easy, Medium and Hard. Easy makes casual moves; Medium spots immediate wins and blocks; Hard searches several moves ahead. Player vs Player is local pass-and-play on one device.</p></div>
+<div class="rule"><b>Hidden trapdoor</b><p class="hint">Every 3–4 complete rounds, one random column secretly becomes a trapdoor for one complete round. It is not marked on the board. If a correct answer puts a marker into it, the marker falls through, but the player still earns Honour.</p></div>
+<div class="rule"><b>Translation tip and notebook</b><p class="hint">Spend 5 Honour for an instant Persian translation, or save an unfamiliar word or sentence for a free translation after the match. Neither option reveals the correct answer.</p></div>
+</div></section>
+</div>
+<footer>Made as a playable browser prototype. Progress is not saved between sessions.</footer>
+</main>
+<div id="province-map-overlay" class="province-map-overlay hidden" aria-hidden="true">
+ <section class="map-card p1" role="dialog" aria-modal="true" aria-labelledby="map-province-name">
+  <div class="map-head"><div class="map-head-copy"><span class="map-eyebrow">Province discovered · correct answer</span><strong id="map-province-name">Yazd</strong></div><button id="map-close" class="map-close" type="button" aria-label="Close map">×</button></div>
+  <div class="map-stage">
+<svg id="iran-map-art" class="map-art" viewBox="0 0 900 620" role="img" aria-labelledby="iran-map-title iran-map-desc">
+    <title id="iran-map-title">Geographic map of Iran</title>
+    <desc id="iran-map-desc">A geographic outline of Iran using longitude and latitude boundary coordinates. The Caspian Sea and Persian Gulf are labelled; surrounding land areas have no country names. A coloured marker shows the question province.</desc>
+    <defs>
+     <linearGradient id="map-land" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d9c99e"/><stop offset=".52" stop-color="#c6b487"/><stop offset="1" stop-color="#a99469"/></linearGradient>
+     <linearGradient id="map-neighbour-land" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#71806a"/><stop offset="1" stop-color="#4f6359"/></linearGradient>
+     <linearGradient id="map-water" x1="0" y1="0" x2=".8" y2="1"><stop offset="0" stop-color="#397f8a"/><stop offset="1" stop-color="#174b5d"/></linearGradient>
+     <pattern id="map-terrain" width="56" height="42" patternUnits="userSpaceOnUse"><path d="M-10 30 Q8 9 28 24 T66 15" fill="none" stroke="#d5d0ae" stroke-opacity=".12" stroke-width="1.2"/></pattern>
+     <clipPath id="iran-clip"><path d="M 455.6,161.2 L 478.7,155.2 L 497.4,137.5 L 515.0,138.4 L 526.5,132.6 L 545.2,135.5 L 574.3,151.2 L 595.3,154.6 L 625.4,182.1 L 645.0,183.2 L 647.3,209.2 L 636.6,247.9 L 629.3,270.4 L 640.8,275.0 L 629.5,292.0 L 638.1,316.7 L 640.2,336.4 L 660.1,341.6 L 662.3,361.6 L 638.4,389.7 L 651.4,406.0 L 662.0,424.7 L 687.2,438.4 L 687.9,465.7 L 700.5,470.7 L 702.7,484.9 L 664.7,501.0 L 654.8,537.0 L 605.3,527.6 L 576.7,520.5 L 547.0,516.5 L 535.8,478.5 L 523.2,473.0 L 503.0,478.5 L 476.4,493.5 L 444.3,483.2 L 417.7,459.4 L 392.4,450.6 L 374.9,421.1 L 355.5,379.8 L 341.3,384.8 L 324.6,374.6 L 314.8,386.7 L 300.2,370.4 L 300.0,353.9 L 291.6,353.9 L 295.9,331.4 L 282.3,307.9 L 250.1,290.9 L 231.9,261.4 L 238.0,237.2 L 251.2,226.5 L 249.2,208.4 L 232.0,199.1 L 214.9,162.1 L 200.6,137.3 L 205.7,127.7 L 197.5,92.1 L 215.5,83.3 L 219.7,95.0 L 233.0,109.3 L 251.0,113.4 L 260.5,112.5 L 291.5,89.6 L 301.4,87.4 L 309.2,96.4 L 300.1,111.8 L 316.5,128.0 L 323.1,126.5 L 331.4,149.3 L 356.3,155.8 L 374.6,171.3 L 412.0,176.7 L 453.0,168.5 L 455.6,161.2 Z"/></clipPath>
+     <filter id="iran-shadow" x="-15%" y="-15%" width="130%" height="140%"><feGaussianBlur stdDeviation="7"/></filter>
+    </defs>
+    <rect width="900" height="620" rx="18" fill="#20343b"/>
+    <!-- Unlabelled surrounding land; the Iran silhouette is separated by a clear border. -->
+    <path d="M0 0H900V620H0Z" fill="url(#map-neighbour-land)" opacity=".8"/>
+    <rect width="900" height="620" fill="url(#map-terrain)" opacity=".8"/>
+    <g fill="none" stroke="#c2c2a0" stroke-opacity=".13" stroke-width="1.4">
+      <path d="M0 115 Q140 80 255 125 T495 112 T900 95"/><path d="M0 178 Q150 145 280 184 T560 172 T900 160"/>
+      <path d="M0 420 Q140 390 260 423 T500 410 T900 405"/><path d="M0 500 Q160 466 310 505 T600 492 T900 485"/>
+    </g>
+    <!-- Caspian Sea, to the north of Iran. -->
+    <path d="M 455.6,161.2 L 453.0,168.5 L 412.0,176.7 L 374.6,171.3 L 356.3,155.8 L 331.4,149.3 L 323.1,126.5 L 316.5,128.0 L 306.4,119.4 L 295.9,110.0 L 282.7,94.5 L 280.1,79.0 L 302.5,69.8 L 331.4,66.6 L 365.6,66.6 L 399.8,69.8 L 431.3,75.9 L 457.6,86.8 L 464.2,102.3 L 457.6,117.8 L 447.1,133.3 L 439.2,148.8 L 431.3,159.6 L 455.6,161.2 Z" fill="url(#map-water)" stroke="#86bdba" stroke-width="2.4" stroke-opacity=".8"/>
+    <path d="M 310.3,88.4 L 341.9,80.6 L 378.7,80.0 L 412.9,83.1 L 447.1,94.5" fill="none" stroke="#a9d1c8" stroke-opacity=".25" stroke-width="2"/>
+    <!-- Persian Gulf and Gulf of Oman. -->
+    <path d="M 355.5,379.8 L 352.4,409.2 L 364.3,440.2 L 385.3,460.3 L 417.7,477.4 L 444.5,491.3 L 476.6,502.2 L 502.9,494.4 L 523.1,482.0 L 535.7,486.7 L 547.0,516.5 L 576.8,520.5 L 605.4,527.6 L 654.9,536.9 L 675.9,545.6 L 715.4,548.7 L 760.1,554.9 L 786.4,601.4 L 786.4,669.6 L 220.9,669.6 L 220.9,446.4 L 286.7,415.4 L 315.6,406.1 L 341.9,390.6 L 355.5,379.8 Z" fill="url(#map-water)" stroke="#86bdba" stroke-width="2.4" stroke-opacity=".8"/>
+    <!-- Iran's actual country outline. -->
+    <path d="M 455.6,161.2 L 478.7,155.2 L 497.4,137.5 L 515.0,138.4 L 526.5,132.6 L 545.2,135.5 L 574.3,151.2 L 595.3,154.6 L 625.4,182.1 L 645.0,183.2 L 647.3,209.2 L 636.6,247.9 L 629.3,270.4 L 640.8,275.0 L 629.5,292.0 L 638.1,316.7 L 640.2,336.4 L 660.1,341.6 L 662.3,361.6 L 638.4,389.7 L 651.4,406.0 L 662.0,424.7 L 687.2,438.4 L 687.9,465.7 L 700.5,470.7 L 702.7,484.9 L 664.7,501.0 L 654.8,537.0 L 605.3,527.6 L 576.7,520.5 L 547.0,516.5 L 535.8,478.5 L 523.2,473.0 L 503.0,478.5 L 476.4,493.5 L 444.3,483.2 L 417.7,459.4 L 392.4,450.6 L 374.9,421.1 L 355.5,379.8 L 341.3,384.8 L 324.6,374.6 L 314.8,386.7 L 300.2,370.4 L 300.0,353.9 L 291.6,353.9 L 295.9,331.4 L 282.3,307.9 L 250.1,290.9 L 231.9,261.4 L 238.0,237.2 L 251.2,226.5 L 249.2,208.4 L 232.0,199.1 L 214.9,162.1 L 200.6,137.3 L 205.7,127.7 L 197.5,92.1 L 215.5,83.3 L 219.7,95.0 L 233.0,109.3 L 251.0,113.4 L 260.5,112.5 L 291.5,89.6 L 301.4,87.4 L 309.2,96.4 L 300.1,111.8 L 316.5,128.0 L 323.1,126.5 L 331.4,149.3 L 356.3,155.8 L 374.6,171.3 L 412.0,176.7 L 453.0,168.5 L 455.6,161.2 Z" fill="#000" opacity=".25" transform="translate(0 7)" filter="url(#iran-shadow)"/>
+    <path id="iran-country-shape" d="M 455.6,161.2 L 478.7,155.2 L 497.4,137.5 L 515.0,138.4 L 526.5,132.6 L 545.2,135.5 L 574.3,151.2 L 595.3,154.6 L 625.4,182.1 L 645.0,183.2 L 647.3,209.2 L 636.6,247.9 L 629.3,270.4 L 640.8,275.0 L 629.5,292.0 L 638.1,316.7 L 640.2,336.4 L 660.1,341.6 L 662.3,361.6 L 638.4,389.7 L 651.4,406.0 L 662.0,424.7 L 687.2,438.4 L 687.9,465.7 L 700.5,470.7 L 702.7,484.9 L 664.7,501.0 L 654.8,537.0 L 605.3,527.6 L 576.7,520.5 L 547.0,516.5 L 535.8,478.5 L 523.2,473.0 L 503.0,478.5 L 476.4,493.5 L 444.3,483.2 L 417.7,459.4 L 392.4,450.6 L 374.9,421.1 L 355.5,379.8 L 341.3,384.8 L 324.6,374.6 L 314.8,386.7 L 300.2,370.4 L 300.0,353.9 L 291.6,353.9 L 295.9,331.4 L 282.3,307.9 L 250.1,290.9 L 231.9,261.4 L 238.0,237.2 L 251.2,226.5 L 249.2,208.4 L 232.0,199.1 L 214.9,162.1 L 200.6,137.3 L 205.7,127.7 L 197.5,92.1 L 215.5,83.3 L 219.7,95.0 L 233.0,109.3 L 251.0,113.4 L 260.5,112.5 L 291.5,89.6 L 301.4,87.4 L 309.2,96.4 L 300.1,111.8 L 316.5,128.0 L 323.1,126.5 L 331.4,149.3 L 356.3,155.8 L 374.6,171.3 L 412.0,176.7 L 453.0,168.5 L 455.6,161.2 Z" fill="url(#map-land)" stroke="#f2e4bf" stroke-width="4.2" stroke-linejoin="round" stroke-linecap="round"/>
+    <g clip-path="url(#iran-clip)" opacity=".18" fill="none" stroke="#786d51" stroke-width="1.7">
+      <path d="M215 180 Q330 215 420 180 T690 210 M190 260 Q300 300 405 260 T710 285 M190 350 Q320 390 435 350 T710 390 M210 455 Q330 485 460 445 T700 480"/>
+      <path d="M300 90 Q335 210 305 300 T330 545 M410 65 Q440 190 420 315 T445 560 M520 75 Q495 205 535 330 T545 555 M625 100 Q590 230 625 355 T620 520"/>
+    </g>
+    <text x="452" y="310" text-anchor="middle" fill="#665a40" font-family="Georgia,serif" font-size="29" font-weight="700" letter-spacing="7" opacity=".65">IRAN</text>
+    <text x="391.9" y="113.1" text-anchor="middle" fill="#d5e8df" font-family="Georgia,serif" font-size="20" font-style="italic" letter-spacing=".4">Caspian Sea</text>
+    <text x="415.5" y="564.2" text-anchor="middle" fill="#d5e8df" font-family="Georgia,serif" font-size="20" font-style="italic" letter-spacing=".4">Persian Gulf</text>
+    <circle id="map-marker-pulse" class="map-marker-pulse" cx="500" cy="330" r="11"/>
+    <circle id="map-marker-core" class="map-marker-core" cx="500" cy="330" r="8"/>
+    <text id="map-marker-label" class="map-marker-label" x="518" y="324" text-anchor="start">Yazd</text>
+   </svg>
+  </div>
+  <div class="map-foot"><i class="map-foot-dot"></i><span id="map-player-caption">Your province marker</span><span class="map-source">· Geographic outline</span></div>
+ </section>
+</div>
+<script>
+const provinces = [["East Azerbaijan","","northwest","Tabriz Bazaar · constitutional-era history","Ashiq music · miniature painting"],["West Azerbaijan","","northwest","Ancient monasteries · Mahabad history","Kurdish and Azerbaijani traditions"],["Ardabil","","northwest","Safavid origins · Sheikh Safi shrine","Shahsevan weaving · Ashiq music"],["Isfahan","","central","Safavid palaces · Persian art","Khatamkari · qalamzani · local cuisine"],["Ilam","","west","Kurdish and Luri living traditions","Kilim · giveh · local music"],["Bushehr","","south","Persian Gulf port heritage","Ney-anban · sharveh · Lenj craft"],["Tehran","","north-central","Qajar palaces · modern education","Ta'zieh · coffeehouse painting"],["Chaharmahal and Bakhtiari","","southwest","Bakhtiari nomadic heritage","Carpets · music · oral traditions"],["South Khorasan","","east","Birjand historic schools and gardens","Qohestan carpets · saffron traditions"],["Razavi Khorasan","","northeast","Ferdowsi · Nishapur poets · Mashhad shrine","Dotar music · turquoise craft"],["North Khorasan","","northeast","Bakhshi storytelling traditions","Dotar · Turkmen textiles"],["Khuzestan","","southwest","Elamite and ancient Iranian heritage","Dezful brickwork · regional food and music"],["Zanjan","","northwest","Ilkhanid Soltaniyeh · historic bazaar","Silver filigree · metalwork"],["Semnan","","north-central","Early Islamic architecture · Sufi heritage","Caravanserais · carpet weaving"],["Sistan and Baluchestan","","southeast","Shahr-e Sukhteh · Shahnameh legends","Balochi embroidery · Kalpurgan pottery"],["Fars","","south","Achaemenid royal sites · Shiraz poets","Fars carpets · Qashqai weaving"],["Qazvin","","northwest","Safavid architecture · Alamut history","Calligraphy · traditional sweets"],["Qom","","central","Shrines · centres of religious learning","Silk carpets · sohan"],["Kurdistan","","west","Hawraman cultural landscape","Tanbur · daf · Kurdish traditions"],["Kerman","","southeast","Bam Citadel · Persian garden heritage","Pateh embroidery · Kerman carpets"],["Kermanshah","","west","Bisotun · Sasanian rock reliefs","Tanbur · Harsin kilim · local sweets"],["Kohgiluyeh and Boyer-Ahmad","","southwest","Boyer-Ahmad and Luri traditions","Nomadic crafts · folk music"],["Golestan","","northeast","Gonbad-e Qabus · Turkmen heritage","Carpets · dutar · embroidery"],["Gilan","","north","Rasht food culture · Masuleh","Silk textiles · Gilaki crafts and music"],["Lorestan","","west","Luristan bronzes · Falak-ol-Aflak","Luri music · oral traditions"],["Mazandaran","","north","Caspian silk and community traditions","Tabari music · wrestling · crafts"],["Markazi","","central","Saveh mosque · historic carpet centres","Saruq carpets · pomegranate culture"],["Hormozgan","","south","Persian Gulf maritime heritage","Lenj boats · Bandari music · embroidery"],["Hamedan","","west","Ecbatana · Avicenna · Baba Taher","Lalejin pottery · Malayer woodcraft"],["Yazd","","central","Historic earthen city · Zoroastrian heritage","Termeh · qanat culture · local sweets"],["Alborz","","north-central","Karaj bridges · historic residences","Taleqan crafts · local oral traditions"]];
+
+// Every province has ten questions about its history and living heritage.
+// The question bank deliberately excludes capital, location, and physical-geography quizzes.
+const heritageQuestions = {"East Azerbaijan":[["Architecture","Which UNESCO-listed covered market is a landmark of Tabriz’s trading and social history?","Tabriz Historic Bazaar Complex"],["History","Which historic house in Tabriz is closely associated with Iran’s Constitutional Revolution?","House of Constitution"],["History","Which Tabriz revolutionary became known as a leading figure of the Constitutional Revolution?","Sattar Khan"],["History","Which other Tabriz commander worked alongside Sattar Khan during the Constitutional Revolution?","Baqer Khan"],["Literature","What pen name did the Azerbaijani-Iranian poet Mohammad Hossein Behjat use?","Shahriar"],["Craft","Which handwoven art is Tabriz especially renowned for producing?","Tabriz carpets"],["Art","Which artistic tradition flourished in the workshops of Tabriz during the city’s periods as a royal centre?","Tabriz school of miniature painting"],["Music","What are the Azerbaijani folk-poet musicians who sing and play string instruments called?","Ashiqs"],["Architecture","Which historic religious landmark in Tabriz is especially admired for its brilliant blue and turquoise tile decoration?","Blue Mosque of Tabriz"],["Food","Which well-known stuffed meatball dish is a specialty of Tabriz?","Koofteh Tabrizi"]],"West Azerbaijan":[["Architecture","Which ancient religious complex in West Azerbaijan includes the remains of a Zoroastrian fire temple?","Takht-e Soleyman"],["Tradition","Which Armenian monastery is also known locally as Qara Kelisa?","St Thaddeus Monastery"],["Architecture","Which Qajar-era palace near Maku is known for its decorated halls and gardens?","Baqcheh Jooq Palace"],["History","Who became president of the short-lived Republic of Mahabad in 1946?","Qazi Muhammad"],["History","What was the name of the Kurdish-led state proclaimed in Mahabad in 1946?","Republic of Mahabad"],["Community","Which ancient Christian community has a long history around Urmia?","Assyrian Christians"],["Music","Which traditional Azerbaijani musical tradition is associated with modal melodies and vocal performance?","Mugham"],["Dance","What is a well-known form of traditional Kurdish group dance?","Govend"],["Tradition","What annual pilgrimage is associated with the St Thaddeus monastery?","The Feast of St Thaddeus"],["Food","Which yogurt-based soup is popular in the Azerbaijani food traditions of the Urmia region?","Ash-e doogh"]],"Ardabil":[["Architecture","Which UNESCO-listed complex in Ardabil is the shrine and khanqah of a major Sufi order?","Sheikh Safi al-Din Khanegah and Shrine Ensemble"],["History","Which Sufi master gave his name to the shrine complex in Ardabil?","Sheikh Safi al-Din"],["History","Which ruling house emerged from the Sufi community established around Sheikh Safi al-Din in Ardabil?","The Safavid dynasty"],["History","Which Safavid ruler was born in Ardabil and founded the Safavid state in 1501?","Shah Ismail I"],["Craft","Which celebrated handwoven textile is historically associated with Ardabil?","Ardabil carpets"],["Community","Which Turkic-speaking nomadic confederation is traditionally associated with the Ardabil region?","Shahsevan"],["Craft","What kind of traditional flat-woven textile is made by Shahsevan communities?","Shahsevan kilim"],["Music","Which Azerbaijani folk performers combine poetry, singing and instrumental music?","Ashiqs"],["Food","What almond-based sweet is a well-known confection of Ardabil?","Qorabieh"],["Architecture","What type of building is central to the Sheikh Safi complex’s Sufi heritage?","A Sufi shrine and khanqah"]],"Isfahan":[["Architecture","Which Safavid-era square is the centrepiece of Isfahan’s historic urban design?","Naqsh-e Jahan Square"],["Architecture","Which palace on Naqsh-e Jahan Square is known for its music hall and viewing terrace?","Ali Qapu Palace"],["Architecture","Which Safavid palace is famous for its columns and painted reception hall?","Chehel Sotoun Palace"],["Architecture","Which great congregational complex in Isfahan is known for its varied iwans and layers of architectural development?","Jameh Mosque of Isfahan"],["Art","Which fine art combines tiny pieces of wood, metal and sometimes bone into intricate patterns?","Khatamkari"],["Craft","What is the traditional name for engraved metalwork practiced by Isfahan artisans?","Qalamzani"],["Art","What name is given to the distinctive miniature-painting tradition that flourished in the city’s royal workshops?","Isfahan school of miniature painting"],["Food","Which famous Isfahani sweet is made with rosewater, egg white and pistachio?","Gaz"],["Food","Which signature Isfahani dish is traditionally made with minced meat and served with bread?","Beryani"],["Craft","Which traditional craft decorates copper and silver objects with detailed engraved designs?","Isfahan metal engraving"]],"Ilam":[["Architecture","Which Qajar-era mansion is one of Ilam’s best-known historic buildings?","Vali Castle"],["Archaeology","Which ancient settlement in Ilam preserves important remains from the Sasanian and early Islamic periods?","Seymareh"],["Architecture","What is the name of the historic stone structure in Ilam often associated with Sasanian-era architecture?","Taq-e Gera"],["Music","Which broad musical tradition is strongly represented among Ilam’s Kurdish communities?","Kurdish folk music"],["Dance","What is the name commonly used for a traditional Kurdish line dance?","Chopi"],["Craft","Which handwoven floor covering is an important traditional craft in Ilam?","Ilam kilim"],["Craft","What traditional soft-soled shoe is made by hand in parts of western Iran, including Ilam?","Giveh"],["Craft","Which traditional craft uses wool to make warm, dense textiles and coverings?","Felt-making"],["Community","Which two broad cultural-linguistic traditions are especially prominent in Ilam’s local heritage?","Kurdish and Luri traditions"],["Tradition","What kind of community celebration often features Kurdish circle dances and local songs in Ilam?","Traditional weddings"]],"Bushehr":[["History","Which historic port on the Persian Gulf was an important centre of trade in the medieval period?","Siraf"],["Architecture","What kind of traditional houses are prominent in Bushehr’s old port neighbourhoods?","Gulf merchant houses with shaded balconies"],["Music","Which bagpipe-like instrument is especially associated with the folk music of Bushehr?","Ney-anban"],["Music","What is the name of a local free-meter singing tradition from the Dashti and Dashtestan areas?","Sharveh"],["Performance","Which rhythmic group performance in southern Iran combines chanting and coordinated movement?","Yazleh"],["Craft","What are traditional Iranian Gulf wooden sailing vessels, built by local masters, called?","Lenj boats"],["Tradition","Which historic maritime livelihood helped shape the songs and customs of Bushehr’s coastal communities?","Pearl diving"],["Food","Which spicy southern Iranian fish stew is a well-known dish in Bushehr?","Ghalieh Mahi"],["Music","Which percussion instruments are often heard in Bushehr’s religious mourning ceremonies?","Dammam and senj"],["Literature","Which local poet is remembered for composing many of the verses sung in Bushehr’s sharveh tradition?","Zayer Mohammad Ali Fayez"]],"Tehran":[["Architecture","Which royal palace complex in Tehran is a UNESCO World Heritage Site?","Golestan Palace"],["History","Who founded Dar al-Funun, Iran’s pioneering modern polytechnic school, in 1851?","Amir Kabir"],["Education","What was the name of Iran’s pioneering modern polytechnic school opened in Tehran in 1851?","Dar al-Funun"],["Architecture","Which Qajar-era mansion in central Tehran is known for its ornate halls and gardens?","Masoudieh Mansion"],["Architecture","Which royal complex in northern Tehran served as a summer residence for the Pahlavi family?","Sa'dabad Palace Complex"],["Culture","Which traditional dramatic performance retells the story of the martyrdom of Imam Hussein?","Ta'zieh"],["Art","What are the colourful narrative paintings once displayed in Iranian coffeehouses commonly called?","Coffeehouse paintings"],["Architecture","Which major historic marketplace has long been a centre of Tehran’s commercial life?","Tehran Grand Bazaar"],["Food","Which slow-cooked meat-and-chickpea dish is strongly associated with traditional Tehran-style dining?","Dizi"],["History","Which dynasty commissioned many of the historic palaces and decorative buildings of old Tehran?","The Qajar dynasty"]],"Chaharmahal and Bakhtiari":[["Community","Which Iranian nomadic people are especially associated with the province’s best-known seasonal migration?","Bakhtiari"],["Tradition","What is the name often given to the Bakhtiari seasonal migration between winter and summer pastures?","Kuch"],["Architecture","What are the traditional black wool tents used by many Bakhtiari pastoral families called?","Siah chador"],["Craft","Which handwoven textile tradition is especially associated with Bakhtiari households?","Bakhtiari carpet weaving"],["History","Which Bakhtiari woman became known as a constitutionalist and political leader in the early 20th century?","Bibi Maryam Bakhtiari"],["Music","Which two instruments are strongly associated with traditional Bakhtiari music and celebrations?","Karnay and dohol"],["Clothing","What type of traditional garment is a distinctive part of Bakhtiari men’s dress?","The wide-legged shalvar"],["Craft","Which wool-based craft produces thick coverings and household textiles among nomadic communities?","Felt-making"],["Tradition","What is a common setting for Bakhtiari group songs and dances?","Weddings and seasonal gatherings"],["Community","Which form of oral heritage helps pass down family histories and stories among Bakhtiari communities?","Oral poetry and storytelling"]],"South Khorasan":[["Architecture","Which historic garden in Birjand is part of the UNESCO-listed Persian Garden tradition?","Akbarieh Garden"],["Education","Which historic school in Birjand is remembered as an early centre of modern education in Iran?","Shokatiyeh School"],["Architecture","Which historic fortress is a well-known monument of the Qaenat region?","Furg Castle"],["Architecture","Which fortified historic complex is associated with the old town of Birjand?","Birjand Citadel"],["Craft","Which traditional handwoven textile is a recognised craft of the Qohestan region?","Qohestan carpets"],["Food","Which valuable spice is traditionally harvested by hand and is central to the food culture of Qaen?","Saffron"],["Craft","What traditional craft turns wool into patterned floor coverings in South Khorasan?","Carpet weaving"],["Food","Which local dish is made using dried whey, herbs and walnuts and is associated with Birjand?","Qorut-e Birjandi"],["Music","Which long-necked, two-stringed lute is used in traditional Khorasani folk music?","Dotar"],["Tradition","What seasonal activity brings families and workers together during the saffron harvest?","Saffron picking"]],"Razavi Khorasan":[["Literature","Which Persian epic poet is buried in a mausoleum near Tus?","Ferdowsi"],["Literature","What is the name of Ferdowsi’s celebrated Persian national epic?","The Shahnameh"],["Literature","Which Persian mystic poet, author of The Conference of the Birds, is buried in Nishapur?","Attar of Nishapur"],["Literature","Which famous Persian mathematician and poet is buried in Nishapur?","Omar Khayyam"],["Architecture","Which sacred complex draws pilgrims to Mashhad to honour the eighth Imam?","Imam Reza Shrine"],["History","Which Afsharid ruler’s mausoleum is a major historical monument in Mashhad?","Nader Shah Afshar"],["Craft","Which blue-green gemstone has been mined and shaped by artisans around Nishapur for centuries?","Nishapur turquoise"],["Craft","Which art form is represented by historic glazed vessels and decorative tiles from Nishapur?","Persian pottery and tilework"],["Music","Which traditional musical storytellers of Khorasan accompany epic and mystical poetry with a dotar?","Bakhshis"],["Craft","Which handwoven floor covering is among the well-known traditional crafts of Mashhad?","Mashhad carpet"]],"North Khorasan":[["Music","What are the traditional musician-storytellers of Khorasan called?","Bakhshis"],["Music","Which two-stringed long-necked lute is central to Bakhshi music?","Dotar"],["Music","Which regional musical style includes Kurmanji, Turkish and Turkmen melodies and storytelling?","Khorasani maqami music"],["Craft","Which handwoven textile is a major part of Turkmen material culture?","Turkmen carpets"],["Craft","What is the name of the decorative needlework practiced by Turkmen women?","Turkmen embroidery"],["Community","Which community is especially associated with traditional horse culture and elaborate textiles in the province?","Turkmen communities"],["Tradition","What role do Bakhshi performers have beyond playing music and singing?","They preserve stories, history and community memory"],["Music","Which Kurdish-speaking community in North Khorasan is known for its Kurmanji musical traditions?","Kurmanj Kurds"],["Dance","Which kind of group dance is commonly performed at Kurdish and Turkmen celebrations?","Traditional circle dancing"],["Craft","What material is traditionally used to make the body of many dotar instruments?","Wood, often mulberry"]],"Khuzestan":[["Architecture","Which UNESCO-listed Elamite ziggurat is one of Iran’s most important ancient monuments?","Chogha Zanbil"],["Archaeology","Which ancient city in Khuzestan was a major royal centre of Elam and later an important Persian city?","Susa"],["Engineering","Which UNESCO-listed complex preserves remarkable ancient water mills, canals and bridges?","Shushtar Historical Hydraulic System"],["History","Which ancient civilisation built Chogha Zanbil and made Susa one of its major centres?","The Elamite civilisation"],["Archaeology","Which archaeological site in Khuzestan preserves important remains of the Elamite period?","Haft Tappeh"],["Architecture","Which building material is especially visible in the historic traditional houses of Dezful?","Handmade brick"],["Community","Which religious community in Khuzestan preserves the Mandaean tradition and its own liturgical language?","Mandaeans"],["Music","Which musical tradition is associated with Arab communities of Khuzestan?","Arabic folk music"],["Food","Which southern Iranian fish stew is often prepared with herbs and tamarind in Khuzestan?","Ghalieh Mahi"],["Literature","Which ancient writing system appears on inscriptions from Elamite sites in Khuzestan?","Elamite cuneiform"]],"Zanjan":[["Architecture","Which UNESCO-listed Ilkhanid mausoleum is famous for its turquoise dome?","Soltaniyeh Dome"],["Architecture","Which historic covered marketplace is a centrepiece of traditional Zanjan urban life?","Zanjan Bazaar"],["Craft","What is the name of Zanjan’s delicate silver filigree craft?","Malileh-kari"],["Craft","Which traditional metal craft made Zanjan famous for its handmade blades and tools?","Knife-making"],["Craft","Which metal is traditionally worked by Zanjan artisans into vessels and decorative objects?","Copper"],["Craft","What kind of traditional needlework is associated with the region?","Charuq embroidery"],["Architecture","Which historic building in Zanjan was once used as a public washhouse?","Rakhtshooykhaneh"],["Craft","Which traditional wool craft makes thick mats, rugs and coverings?","Felt-making"],["Art","What is the name of the fine silverwork made by twisting and soldering thin silver wires?","Filigree"],["History","Which Mongol-founded dynasty built the mausoleum at Soltaniyeh?","The Ilkhanid dynasty"]],"Semnan":[["Architecture","Which historic mosque in Damghan is often described as one of Iran’s earliest surviving mosques?","Tarikhaneh Mosque"],["Religious heritage","Which Sufi mystic is honoured at a major shrine in Semnan province?","Bayazid Bastami"],["Literature","Which Persian Sufi mystic from Semnan wrote influential works on Islamic spirituality?","Ala al-Dawla Semnani"],["Architecture","What type of historic roadside building served merchants and travellers on the old routes through Semnan?","Caravanserai"],["Architecture","What name is given collectively to the roadside inns that supported merchants and travellers on Iran’s historic routes?","The Persian caravanserai network"],["Craft","Which traditional handwoven floor covering is made by artisans in towns and villages of Semnan province?","Semnan carpets"],["Music","What is the broad name for traditional local song and instrumental performance in Semnan?","Semnani folk music"],["Craft","Which traditional wool technique creates thick household textiles in rural communities?","Felt-making"],["History","Which dynasty is associated with the construction of many major caravanserais on Iran’s historic roads?","The Safavid dynasty"],["Architecture","What feature made caravanserais important to historic trade and travel?","A sheltered courtyard with rooms for travellers and animals"]],"Sistan and Baluchestan":[["Archaeology","Which Bronze Age settlement is famous for its advanced crafts and the so-called ‘burnt city’ discoveries?","Shahr-e Sukhteh"],["Craft","Which traditional pottery centre is known for keeping hand-built, red-clay pottery techniques alive?","Kalpurgan"],["Craft","What is the traditional Balochi embroidery practiced on clothing and textiles called?","Sozan-dozi"],["Literature","Which legendary hero of the Shahnameh is traditionally associated with Sistan?","Rostam"],["Literature","Which Persian epic preserves the stories of Rostam and other legendary heroes?","The Shahnameh"],["Engineering","Which ancient devices are famous for harnessing seasonal winds in Sistan?","Sistan windmills"],["Music","What is a common term for traditional Balochi vocal and instrumental folk music?","Sorud"],["Food","Which traditional Balochi dish uses dried, spiced meat?","Tabaahag"],["Clothing","Which community’s colourful embroidered dress is a celebrated part of the province’s living heritage?","Balochi communities"],["Craft","What is Kalpurgan especially famous for producing by hand?","Traditional pottery"]],"Fars":[["Architecture","Which Achaemenid ceremonial city was founded by Darius I in 518 BCE?","Persepolis"],["Architecture","Which Achaemenid royal complex was founded by Cyrus the Great?","Pasargadae"],["Literature","Which celebrated Persian lyric poet is buried in Shiraz?","Hafez"],["Literature","Which Persian poet and author of the Bustan and Golestan is buried in Shiraz?","Saadi"],["Architecture","Which UNESCO-listed garden in Shiraz is a famous example of Persian garden design?","Eram Garden"],["Craft","Which UNESCO-recognised textile tradition is practised by nomadic communities using portable looms and inherited patterns?","Fars carpet weaving"],["Craft","Which nomadic community is especially renowned for its colourful woven rugs and textiles in Fars?","Qashqai"],["Craft","Which decorative craft uses tiny pieces of wood, metal and bone to create geometric patterns?","Khatamkari"],["Food","Which rice dish with herbs and meat is a well-known specialty of Shiraz?","Kalam Polo Shirazi"],["History","Which ancient Persian empire built Persepolis as a ceremonial centre?","The Achaemenid Empire"]],"Qazvin":[["Architecture","Which Safavid-era pavilion in Qazvin is admired for its historic decorative programme and garden setting?","Chehel Sotoun of Qazvin"],["Architecture","Which grand historic caravanserai is a landmark of Qazvin’s old commercial quarter?","Sa'd al-Saltaneh Caravanserai"],["History","Which medieval fortress in the Alamut region was a stronghold of the Nizari Ismailis?","Alamut Castle"],["History","Which historical leader is closely associated with the Nizari Ismaili stronghold at Alamut?","Hassan-i Sabbah"],["Literature","Which Persian satirist and poet from Qazvin is known for sharp social criticism?","Ubayd Zakani"],["Art","Which traditional written art has a particularly strong history in Qazvin?","Persian calligraphy"],["Food","Which traditional Qazvin confection is a thin, layered sweet often filled with nuts?","Qazvin baklava"],["Food","Which tea-time biscuit is a traditional sweet of Qazvin?","Naan-e Chai"],["Craft","Which handwoven textile is among Qazvin’s traditional crafts?","Qazvin carpets"],["History","Which dynasty established its royal court in Qazvin before moving it to Isfahan?","The Safavid dynasty"]],"Qom":[["Architecture","Which revered female member of the Prophet’s family is commemorated at Qom’s best-known pilgrimage complex?","Fatima Masumeh Shrine"],["Architecture","Which mosque is a major pilgrimage destination associated with Qom’s contemporary religious life?","Jamkaran Mosque"],["Education","What is the name of the traditional Islamic seminary system for which Qom is especially known?","The Qom hawza"],["Food","Which famous saffron-and-pistachio brittle sweet is associated with Qom?","Sohan"],["Craft","Which finely knotted textile is a renowned traditional craft of Qom?","Qom silk carpets"],["Philosophy","Which philosopher spent years teaching and writing in the village of Kahak near Qom?","Mulla Sadra"],["Architecture","Which congregational religious building in Qom is noted for its historic brickwork and traditional plan?","Jameh Mosque of Qom"],["Art","Which manuscript art uses careful hand lettering to copy and decorate religious texts?","Persian calligraphy"],["History","Which dynasty expanded and patronised many of the shrine buildings in Qom?","The Safavid dynasty"],["Tradition","What kind of learning has been central to Qom’s scholarly identity for centuries?","Religious scholarship"]],"Kurdistan":[["Cultural landscape","Which UNESCO-listed cultural landscape is also known as Uramanat?","Hawraman/Uramanat"],["Tradition","What is the name of the annual winter gathering in Hawraman that brings together music, communal rituals and remembrance?","Pir Shalyar ceremony"],["Music","Which long-necked string instrument is central to many Kurdish musical traditions?","Tanbur"],["Music","Which frame drum is widely used in Kurdish devotional and folk music?","Daf"],["Dance","What is the name of the lively Kurdish group dance performed in a line or circle?","Govend"],["Clothing","Which community’s colourful traditional dress is a distinctive part of Kurdistan’s living culture?","Kurdish communities"],["Craft","Which handwoven textile is commonly used as a covering or household fabric in Kurdish communities?","Jajim"],["Architecture","Which historic covered marketplace is a landmark of Sanandaj?","Sanandaj Bazaar"],["Music","What kind of traditional performance tells stories through song and instrumental music?","Kurdish folk storytelling"],["Tradition","Which celebration marks the spring new year and is widely observed in Kurdish communities?","Newroz"]],"Kerman":[["Architecture","Which UNESCO-listed adobe citadel was a major historic settlement on trade routes?","Bam Citadel"],["Architecture","Which shrine in Mahan is dedicated to a renowned Sufi master?","Shah Nematollah Vali Shrine"],["Architecture","Which Safavid-era complex in Kerman includes a bathhouse, bazaar and square?","Ganjali Khan Complex"],["Architecture","Which UNESCO-listed Persian garden near Mahan is famous for its dramatic water channels and terraces?","Shazdeh Garden"],["Craft","What is the name of Kerman’s traditional colourful embroidery?","Pateh"],["Craft","Which handwoven textile has made Kerman famous among Persian carpet traditions?","Kerman carpets"],["Food","Which small, soft date-filled or nut-filled sweet is a well-known Kerman confection?","Kolompeh"],["Craft","Which metal craft has a long tradition among Kerman’s artisans?","Copperwork"],["Engineering","Which traditional underground water channel system is part of Kerman’s historic built heritage?","Qanat"],["History","Which spiritual tradition is associated with the shrine of Shah Nematollah Vali?","Sufism"]],"Kermanshah":[["Architecture","Which UNESCO-listed monument preserves the famous inscription of Darius I?","Bisotun"],["Architecture","Which Sasanian rock relief complex is famous for its carved royal scenes?","Taq-e Bostan"],["Architecture","Which ancient Iranian divinity was venerated at the monumental sanctuary near Kangavar?","Anahita Temple"],["Food","Which crisp rice-flour sweet is a famous confection of Kermanshah?","Naan-e Berenji"],["Music","Which Kurdish string instrument is central to the musical heritage of Dalahu?","Tanbur"],["Craft","Which specialist instrument-making craft helps preserve the region’s distinctive long-necked lute music?","Tanbur-making"],["Craft","Which handwoven rug tradition is associated with the town of Harsin?","Harsin kilim"],["History","Which Persian king ordered the monumental inscription at Bisotun?","Darius I"],["Music","Which regional cultural tradition is known for Kurdish songs and group dances?","Kurdish folk music and dance"],["Architecture","Which ancient dynasty created the monumental rock reliefs at Taq-e Bostan?","The Sasanian dynasty"]],"Kohgiluyeh and Boyer-Ahmad":[["Community","Which Iranian tribal community is central to the province’s traditional nomadic heritage?","Boyer-Ahmad"],["Craft","Which neighbouring nomadic community is also known for colourful rugs and woven textiles in the province?","Qashqai"],["Music","Which broad traditional musical culture is strongly associated with local Luri communities?","Luri folk music"],["Music","Which two instruments commonly accompany traditional celebrations and dances in the Zagros tribal communities?","Dohol and karnay"],["Dance","Which type of traditional group dance is performed at many Luri and tribal celebrations?","Chupi"],["Architecture","What are the traditional portable black tents of many nomadic families called?","Siah chador"],["Craft","Which wool-working craft produces thick coverings and household textiles?","Felt-making"],["Craft","Which handmade floor coverings are a major part of the province’s nomadic craft heritage?","Tribal rugs and kilims"],["Clothing","What is the name of the distinctive regional dress worn at ceremonies by communities in this province?","Traditional Luri clothing"],["Tradition","How are many local legends, family histories and heroic stories traditionally passed between generations?","Oral storytelling and song"]],"Golestan":[["Architecture","Which UNESCO-listed brick tower is a masterpiece of early Islamic architecture?","Gonbad-e Qabus Tower"],["Craft","Which handwoven textile is one of the best-known expressions of Turkmen craftsmanship?","Turkmen carpets"],["Music","Which two-stringed lute is widely played in Turkmen musical traditions?","Dutar"],["Craft","Which decorative needlework is often used on Turkmen clothing and accessories?","Turkmen embroidery"],["Community","Which community is especially associated with the province’s traditional carpet patterns and horse culture?","Turkmen communities"],["Culture","Which Turkmen tribal group is known for distinctive carpet designs and textile traditions?","Yomut"],["Clothing","What is a distinctive element of traditional Turkmen women’s dress?","Embroidered robes and head coverings"],["Music","What form of musical heritage accompanies celebrations and family gatherings among communities in this province?","Turkmen folk songs"],["Food","Which rice-and-meat dish is widely enjoyed in Turkmen food traditions?","Chekdirme"],["Tradition","Which animal has a special place in Turkmen identity, stories and ceremonial life?","The horse"]],"Gilan":[["Architecture","Which stepped historic village is famous for its traditional houses and lanes?","Masuleh"],["Food","Which Iranian city in Gilan was designated a UNESCO Creative City of Gastronomy?","Rasht"],["Food","Which smoky aubergine dish is a well-known specialty of Gilan?","Mirza Ghasemi"],["Food","Which Gilan dish is made with broad beans, dill, garlic and eggs?","Baghali Ghatogh"],["Music","Which regional language and musical tradition are strongly associated with Gilan?","Gilaki"],["Craft","What is the traditional Qasemabad striped silk cloth often used as a wrap called?","Chador-shab"],["Craft","Which traditional embroidery craft is associated with Rasht?","Qollabduzi"],["Craft","Which craft uses reeds and plant fibres to make baskets, mats and hats?","Hasir-bafi"],["Craft","What is the name of the green-glazed cooking bowl traditionally made in Gilan?","Gamaj"],["Craft","Which historic textile industry helped shape Gilan’s craft traditions?","Silk weaving"]],"Lorestan":[["Archaeology","What are the famous ancient metal objects found in the region commonly called?","Luristan bronzes"],["Architecture","Which historic fortress dominates the old city of Khorramabad?","Falak-ol-Aflak Castle"],["History","What was the ancient name of the fortified settlement associated with Khorramabad?","Shapur Khast"],["Music","Which broad regional musical tradition is associated with Luri communities?","Luri folk music"],["Tradition","What is the name of a traditional Luri mourning ceremony that uses music and communal remembrance?","Chamar"],["Dance","What form of collective dance is performed during festive gatherings in this province?","Luri circle dance"],["Craft","Which ancient metalworking tradition made the region famous for decorated objects and weapons?","Bronze casting"],["Craft","Which traditional wool craft is used to make warm coverings and household textiles?","Felt-making"],["Clothing","Which community’s colourful traditional dress is part of the province’s living heritage?","Luri communities"],["Literature","How have many Luri folk stories and songs traditionally been preserved?","Through oral storytelling and song"]],"Mazandaran":[["Craft","Which traditional craft links silkworm raising with the production of thread for weaving?","Sericulture"],["Craft","Which textile tradition uses locally produced silk to create woven fabrics?","Traditional silk weaving"],["Music","Which regional language gives its name to Mazandaran’s traditional folk music?","Tabari"],["Tradition","What is the name of the annual snow-gathering ceremony in the village of Ab Ask?","Varf Chal"],["Sport","Which local sport has long been practised at festivals and community gatherings along the Caspian coast?","Traditional Mazandarani wrestling"],["Tradition","What kind of songs are traditionally sung by groups welcoming the Persian New Year in parts of northern Iran?","Nowruz-khani"],["Craft","Which traditional craft makes household objects and decorative items from wood?","Woodworking"],["Architecture","What type of traditional roof is common in many historic houses of the Caspian region?","Steep, rain-shedding roofs"],["Food","Which local food tradition makes extensive use of fresh herbs, walnuts and pomegranate?","Mazandarani home cooking"],["Literature","Which form of oral heritage has helped preserve local history and legends in Mazandaran?","Tabari folk storytelling"]],"Markazi":[["Architecture","Which medieval congregational building in central Iran is noted for its distinctive brickwork and historic plan?","Jameh Mosque of Saveh"],["Craft","Which internationally known carpet style takes its name from an old name for Arak?","Sultanabad carpets"],["Craft","Which village near Arak is particularly famous for its traditional carpet weaving?","Saruq"],["Food","Which fruit has a long-standing association with the orchards and food culture of Saveh?","Pomegranate"],["Literature","Which influential Shi'a scholar and writer was born in Naraq in the Markazi region?","Molla Ahmad Naraqi"],["Craft","Which traditional carpet style is known for its floral patterns and durable wool pile?","Saruq carpet"],["Architecture","What type of historic religious building is the Jameh Mosque of Saveh?","A congregational mosque"],["Craft","What woven products are part of the traditional craft heritage of the districts surrounding Arak?","Farahan textiles"],["History","Which medieval ruling house sponsored major architectural works in Saveh and the surrounding region?","The Seljuk dynasty"],["Food","What traditional harvest product is celebrated in Saveh’s local food culture?","Pomegranates"]],"Hormozgan":[["Craft","What are the traditional wooden sailing vessels built and operated by Gulf communities called?","Lenj boats"],["Music","Which lively coastal musical tradition is associated with southern Iran’s port communities?","Bandari music"],["Music","Which bagpipe-like instrument is heard in some southern Iranian coastal music?","Ney-anban"],["Tradition","What is the name of a ritual healing tradition accompanied by music found in parts of the Persian Gulf coast?","Zar ceremony"],["Craft","Which traditional needlework decorates clothing in parts of Hormozgan, including Qeshm?","Qeshmi embroidery"],["Tradition","Which weekly gathering in southeastern Iran is known as a lively place to exchange clothing, crafts and local news?","Minab Thursday Market"],["Clothing","What is a distinctive part of traditional women’s clothing in Hormozgan?","Colourful embroidered dresses and face coverings"],["History","Which historic maritime livelihood shaped many songs and stories of the Persian Gulf coast?","Pearl diving"],["Food","Which fermented fish sauce is traditionally used in some southern Iranian coastal cuisines?","Mahyawa"],["Craft","Which traditional skill combines boatbuilding knowledge with the art of sailing wooden vessels?","Lenj construction and navigation"]],"Hamedan":[["Archaeology","Which ancient city was a royal centre of the Medes?","Ecbatana"],["History","Which Achaemenid king commissioned the trilingual inscriptions at Ganjnameh?","Darius I and Xerxes I"],["Literature","Which Persian philosopher and physician is buried in Hamedan?","Avicenna"],["Literature","Which Persian poet known for his short, philosophical quatrains is buried in Hamedan?","Baba Taher"],["Craft","Which Iranian city in Hamedan province is nationally famous for pottery and ceramics?","Lalejin"],["Craft","Which traditional woodcraft is especially associated with Malayer?","Inlaid woodwork"],["Religious heritage","Which historic mausoleum in Hamedan is associated with Jewish tradition?","Tomb of Esther and Mordechai"],["Architecture","Which Seljuk-era monument in Hamedan is famous for its brickwork and dome?","Alavian Dome"],["Craft","Which traditional craft uses leather to produce shoes, bags and household items?","Leatherworking"],["History","Which ancient people established Ecbatana as a major royal centre?","The Medes"]],"Yazd":[["Architecture","Which UNESCO-listed urban heritage site preserves mud-brick lanes, courtyard houses and traditional cooling systems?","Historic City of Yazd"],["Religious heritage","Which Zoroastrian place of worship in Yazd is known as the Fire Temple?","Yazd Atash Behram"],["Architecture","Which UNESCO-listed garden in Yazd is famous for its long water channel and windcatcher?","Dowlatabad Garden"],["Engineering","What traditional underground water channel system helped sustain historic Yazd?","Qanat"],["Craft","Which luxurious handwoven fabric is a traditional specialty of Yazd?","Termeh"],["Food","Which small round pastry filled with nuts is a famous Yazdi sweet?","Qottab"],["Food","Which cotton-candy-like confection is a traditional sweet of Yazd?","Pashmak"],["Tradition","What is the name of the Muharram ritual procession in which a symbolic wooden structure is carried?","Nakhl-gardani"],["Architecture","What are the tall structures that catch and direct breezes into traditional Yazdi buildings called?","Windcatchers (badgirs)"],["Religious tradition","Which ancient Iranian religious community has maintained an important presence in Yazd?","Zoroastrians"]],"Alborz":[["Architecture","Which Safavid-era roadside building in Karaj once served travellers on the old route between Tehran and Qazvin?","Shah Abbasi Caravanserai"],["Architecture","Which Qajar-period residence in Karaj is known for its garden setting and historic decoration?","Soleimanieh Palace"],["Architecture","What is the common name of the surviving old crossing built during the Safavid period near Karaj?","Karaj Old Bridge"],["Architecture","Which 20th-century palace in Mehrshahr is known for its modernist design?","Morvarid Palace"],["Craft","Which traditional handwoven floor covering is made in villages of the Taleqan area?","Taleqan carpets"],["Tradition","Which community tradition is preserved through local folk songs and storytelling in Taleqan?","Taleqani oral traditions"],["Craft","What kind of traditional craft turns wool into patterned floor coverings and household textiles?","Kilim weaving"],["History","Which dynasty is associated with the construction of many historic caravanserais in Iran?","The Safavid dynasty"],["Architecture","What kind of building was Soleimanieh Palace originally designed as?","A Qajar-era country residence"],["Culture","What has strongly shaped the cultural mix of modern Alborz province?","Communities arriving from many regions of Iran"]]};
+
+const allHeritageQuestions = Object.values(heritageQuestions).flat();
+const categoryGroup = category => {
+  if (["Architecture","Archaeology","Cultural landscape","Religious heritage"].includes(category)) return "historic places";
+  if (["Craft","Art","Engineering"].includes(category)) return "arts and crafts";
+  if (["Music","Dance","Performance"].includes(category)) return "music and performance";
+  if (["Literature","Philosophy","Education"].includes(category)) return "literature and learning";
+  if (category === "Food") return "food";
+  return "living traditions";
+};
+const answersByCategory = {};
+for (const [category, question, answer] of allHeritageQuestions) {
+  const group = categoryGroup(category);
+  if (!answersByCategory[group]) answersByCategory[group] = [];
+  if (!answersByCategory[group].includes(answer)) answersByCategory[group].push(answer);
+}
+const allHeritageAnswers = [...new Set(allHeritageQuestions.map(item => item[2]))];
+
+function normalizeText(value) {
+  return String(value).toLocaleLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
+}
+function makeQuestions(province) {
+  const bank = heritageQuestions[province[0]] || [];
+  return bank.map(([category, question, answer]) => {
+    // Never show the full answer phrase inside its own question. This is a final
+    // guard in addition to the editorial review of the authored question bank.
+    let safeQuestion = question;
+    if (normalizeText(safeQuestion).includes(normalizeText(answer))) {
+      safeQuestion = `Which ${category.toLowerCase()} heritage item from ${province[0]} is being described?`;
+    }
+    let pool = (answersByCategory[categoryGroup(category)] || []).filter(item => item !== answer);
+    if (pool.length < 3) pool = allHeritageAnswers.filter(item => item !== answer);
+    pool = [...new Set(pool)];
+    for (let i = pool.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [pool[i], pool[j]] = [pool[j], pool[i]];
+    }
+    const options = [answer, ...pool.slice(0, 3)];
+    for (let i = options.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [options[i], options[j]] = [options[j], options[i]];
+    }
+    return { category, q: safeQuestion, a: answer, opts: options };
+  });
+}
+let mode="ai",aiDifficulty="medium",board=[],scores=[0,0],turn=0,active=0,pending=null,gameOver=false,questionCount={};
+let trapdoorColumn=null,trapdoorEndsAtTurn=0,nextTrapdoorRound=3+Math.floor(Math.random()*2),translationBusy=false;
+let savedTranslations=[],postGameTranslationBusy=false;
+const $=id=>document.getElementById(id);
+function renderBoard(){
+ let b=$("board");b.innerHTML="";
+ for(let c=0;c<6;c++){
+  // The trapdoor is secret: every column looks identical until a marker falls through.
+  let wrap=document.createElement("div");wrap.className="cells";
+  let btn=document.createElement("button");btn.className="colbtn";
+  btn.textContent="COLUMN "+(c+1);btn.setAttribute("aria-label",`Choose column ${c+1}`);
+  btn.onclick=()=>chooseColumn(c);wrap.appendChild(btn);
+  for(let r=4;r>=0;r--){let cell=document.createElement("div");cell.className="cell"+(board[r][c]===1?" p1":board[r][c]===2?" p2":"");cell.textContent=board[r][c]===1?"✦":board[r][c]===2?"◆":"";wrap.appendChild(cell)}
+  b.appendChild(wrap)
+ }
+}
+function update(){
+ $("score1").textContent=scores[0];$("score2").textContent=scores[1];
+ $("name1").textContent=(mode==="pvp"?"Player 1":"You")+" · Honour";$("name2").textContent=(mode==="pvp"?"Player 2":"AI")+" · Honour";
+ $("turnnum").textContent=turn+1;$("current").textContent=active===0?(mode==="pvp"?"Player 1’s turn":"Your turn"):(mode==="pvp"?"Player 2’s turn":"AI’s turn");
+ $("current").previousElementSibling.className="dot"+(active===1?" blue":"");
+ const tipBtn=$("translate-button");if(tipBtn){tipBtn.disabled=!pending||pending.done||translationBusy||scores[active]<5;tipBtn.textContent=translationBusy?"Translating…":scores[active]<5?`Get translation · Need 5 Honour (you have ${scores[active]})`:"Get translation · 5 Honour"}
+ const saveBtn=$("save-translation-button");if(saveBtn)saveBtn.disabled=!pending||pending.done||translationBusy;
+ const queueCount=$("translation-queue-count");if(queueCount)queueCount.textContent=savedTranslations.length?`${savedTranslations.length} word(s) or sentence(s) saved for after the match.`:"No saved words or sentences yet.";
+ renderBoard();
+}
+function randomTrapdoorInterval(){return 3+Math.floor(Math.random()*2)}
+function advanceTrapdoorAfterMove(){
+ const completedRound=Math.floor(turn/2);
+ if(trapdoorColumn!==null){
+  if(turn>=trapdoorEndsAtTurn){trapdoorColumn=null;trapdoorEndsAtTurn=0;nextTrapdoorRound=completedRound+randomTrapdoorInterval()}
+  return;
+ }
+ if(turn%2===0&&completedRound>=nextTrapdoorRound){
+  const available=[0,1,2,3,4,5].filter(c=>board[4][c]===0);
+  if(available.length){trapdoorColumn=available[Math.floor(Math.random()*available.length)];trapdoorEndsAtTurn=turn+2}
+  else nextTrapdoorRound=completedRound+1;
+ }
+}
+function reset(){
+ board=Array.from({length:5},()=>Array(6).fill(0));scores=[0,0];turn=0;active=0;pending=null;gameOver=false;questionCount={};
+ trapdoorColumn=null;trapdoorEndsAtTurn=0;nextTrapdoorRound=randomTrapdoorInterval();translationBusy=false;
+ savedTranslations=[];postGameTranslationBusy=false;
+ $("postgame-translations").classList.add("hidden");$("postgame-translation-list").innerHTML="";$("postgame-translation-status").textContent="";$("translate-saved-button").disabled=false;$("translate-saved-button").textContent="Translate saved items";
+ $("questiontitle").textContent=mode==="pvp"?"Player 1’s move":"Your move";
+ $("questionprompt").textContent=mode==="pvp"?"Player 1, choose a column to draw a new province question.":"Select any column with an empty space to begin.";
+ $("answers").innerHTML="";$("feedback").textContent="";$("continue").classList.add("hidden");
+ $("translation-tip").classList.add("hidden");$("translation-result").classList.remove("visible");$("translation-result").textContent="";$("translation-status").textContent="";$("translation-text").value="";$("translation-text").disabled=false;$("continue").disabled=false;
+ update();
+}
+function animateNewGame(){
+ const gamePanel=$("game");const notice=$("new-game-notice");
+ gamePanel.classList.remove("new-game-flash");notice.classList.remove("hidden");
+ void gamePanel.offsetWidth;gamePanel.classList.add("new-game-flash");
+ clearTimeout(window.newGameNoticeTimer);
+ window.newGameNoticeTimer=setTimeout(()=>{notice.classList.add("hidden");gamePanel.classList.remove("new-game-flash")},1450);
+}
+const provinceMapPoints={
+ "East Azerbaijan":[46.29000,38.08000],
+ "West Azerbaijan":[45.07000,37.55000],
+ "Ardabil":[48.29000,38.25000],
+ "Isfahan":[51.67000,32.65000],
+ "Ilam":[46.42000,33.64000],
+ "Bushehr":[50.83000,28.92000],
+ "Tehran":[51.39000,35.69000],
+ "Chaharmahal and Bakhtiari":[50.86000,32.33000],
+ "South Khorasan":[59.22000,32.86000],
+ "Razavi Khorasan":[59.60000,36.30000],
+ "North Khorasan":[57.33000,37.47000],
+ "Khuzestan":[48.67000,31.32000],
+ "Zanjan":[48.50000,36.67000],
+ "Semnan":[53.40000,35.58000],
+ "Sistan and Baluchestan":[60.86000,29.50000],
+ "Fars":[52.58000,29.59000],
+ "Qazvin":[50.00000,36.27000],
+ "Qom":[50.88000,34.64000],
+ "Kurdistan":[47.00000,35.31000],
+ "Kerman":[57.08000,30.28000],
+ "Kermanshah":[47.07000,34.31000],
+ "Kohgiluyeh and Boyer-Ahmad":[51.59000,30.67000],
+ "Golestan":[54.44000,36.84000],
+ "Gilan":[49.58000,37.28000],
+ "Lorestan":[48.35000,33.49000],
+ "Mazandaran":[53.06000,36.56000],
+ "Markazi":[49.70000,34.09000],
+ "Hormozgan":[56.28000,27.19000],
+ "Hamedan":[48.51000,34.80000],
+ "Yazd":[54.36000,31.90000],
+ "Alborz":[50.97000,35.84000]
+};
+const IRAN_MAP_PROJECTION={cx:450,cy:310,xScale:26.3,yScale:31,lon0:53.71,lat0:32.4};
+function projectIranCoordinate(lon,lat){const p=IRAN_MAP_PROJECTION;return [p.cx+(lon-p.lon0)*p.xScale,p.cy-(lat-p.lat0)*p.yScale]}
+let provinceMapTimer=null,provinceMapCleanup=null;
+function hideProvinceMapAnimation(){const overlay=$("province-map-overlay");if(!overlay)return;clearTimeout(provinceMapTimer);overlay.classList.remove("show");overlay.setAttribute("aria-hidden","true");clearTimeout(provinceMapCleanup);provinceMapCleanup=setTimeout(()=>overlay.classList.add("hidden"),360)}
+function showProvinceMapAnimation(provinceName,playerIndex){
+ const overlay=$("province-map-overlay"),card=overlay.querySelector(".map-card"),[lon,lat]=provinceMapPoints[provinceName]||[53.71,32.4], [x,y]=projectIranCoordinate(lon,lat);
+ const pulse=$("map-marker-pulse"),core=$("map-marker-core"),label=$("map-marker-label");
+ $("map-province-name").textContent=provinceName;$("map-player-caption").textContent=playerIndex===0?(mode==="pvp"?"Gold marker · Player 1":"Gold marker · You"):(mode==="pvp"?"Blue marker · Player 2":"Blue marker · AI");
+ card.classList.toggle("p1",playerIndex===0);card.classList.toggle("p2",playerIndex===1);
+ for(const marker of [pulse,core]){marker.setAttribute("cx",x);marker.setAttribute("cy",y)}
+ const left=x>650;label.setAttribute("x",left?x-15:x+17);label.setAttribute("y",y-13);label.setAttribute("text-anchor",left?"end":"start");label.textContent=provinceName;
+ clearTimeout(provinceMapTimer);clearTimeout(provinceMapCleanup);overlay.classList.remove("hidden");overlay.setAttribute("aria-hidden","false");overlay.classList.remove("show");void overlay.offsetWidth;overlay.classList.add("show");provinceMapTimer=setTimeout(hideProvinceMapAnimation,2550)
+}
+$("map-close").onclick=hideProvinceMapAnimation;
+
+function showHome(){
+ $("app-shell").classList.add("hidden");
+ $("home-screen").classList.remove("hidden");
+}
+function showApp(tab){
+ $("home-screen").classList.add("hidden");
+ $("app-shell").classList.remove("hidden");
+ document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x.dataset.tab===tab));
+ ["game","provinces","rules"].forEach(id=>$(id).classList.toggle("hidden",id!==tab));
+}
+function chooseColumn(c){
+ if(gameOver||pending||translationBusy||(mode==="ai"&&active===1))return;
+ if(board[4][c]!==0){$("feedback").textContent="That column is full. Pick another.";return}
+ let p=provinces[Math.floor(Math.random()*provinces.length)];let qs=makeQuestions(p);let idx=questionCount[p[0]]||0;questionCount[p[0]]=idx+1;let q=qs[idx%10];
+ pending={c,p,q,trapdoor:c===trapdoorColumn};$("questiontitle").textContent=p[0]+" · "+q.category;$("questionprompt").textContent=q.q;
+ $("answers").innerHTML="";$("feedback").textContent="";$("feedback").className="feedback";$("continue").classList.add("hidden");
+ q.opts.forEach(opt=>{let b=document.createElement("button");b.className="answer";b.textContent=opt;b.onclick=()=>answer(opt);$("answers").appendChild(b)});
+ $("translation-tip").classList.remove("hidden");$("translation-text").value=q.q;$("translation-result").classList.remove("visible");$("translation-result").textContent="";$("translation-status").textContent="";update();
+}
+function getSelectedTranslationText(){
+ const field=$("translation-text");
+ const selected=field.value.slice(field.selectionStart,field.selectionEnd).trim();
+ return selected||field.value.trim();
+}
+function saveTranslationForLater(){
+ if(!pending||pending.done||translationBusy)return;
+ const textToSave=getSelectedTranslationText();
+ if(!textToSave){$("translation-status").textContent="Enter a word or sentence to save.";return}
+ if(textToSave.length>450){$("translation-status").textContent="Please keep the saved text under 450 characters.";return}
+ if(savedTranslations.some(item=>item.text.toLocaleLowerCase()===textToSave.toLocaleLowerCase())){
+  $("translation-status").textContent="That text is already in your Translation Notebook.";return;
+ }
+ if(savedTranslations.length>=12){$("translation-status").textContent="Your Translation Notebook is full for this match (12 items).";return}
+ const owner=mode==="pvp"?`Player ${active+1}`:active===0?"You":"AI";
+ savedTranslations.push({text:textToSave,owner,translation:"",error:""});
+ $("translation-status").textContent="Saved! After the match, you can get its Persian translation for free.";
+ update();
+}
+async function requestPersianTranslation(textToTranslate){
+ const params=new URLSearchParams({q:textToTranslate,langpair:"en|fa"});
+ const controller=new AbortController();const timeout=setTimeout(()=>controller.abort(),10000);
+ let response;
+ try{response=await fetch("https://api.mymemory.translated.net/get?"+params.toString(),{method:"GET",signal:controller.signal})}finally{clearTimeout(timeout)}
+ if(!response.ok)throw new Error("Translation service unavailable");
+ const data=await response.json();
+ if(Number(data.responseStatus)!==200||!data.responseData||!data.responseData.translatedText)throw new Error(data.responseDetails||"No translation returned");
+ const decoder=document.createElement("textarea");decoder.innerHTML=data.responseData.translatedText;const translated=decoder.value.trim();
+ if(!translated||/MYMEMORY WARNING/i.test(translated))throw new Error("No reliable translation returned");
+ return translated;
+}
+async function translateCurrentText(){
+ if(!pending||pending.done||translationBusy)return;
+ if(scores[active]<5){$("translation-status").textContent="You need at least 5 Honour points to buy a translation. You can save it for after the match instead.";return}
+ const textToTranslate=getSelectedTranslationText();
+ if(!textToTranslate){$("translation-status").textContent="Enter or select a word or sentence to translate.";return}
+ if(new TextEncoder().encode(textToTranslate).length>500){$("translation-status").textContent="Please keep the text under 500 bytes.";return}
+ translationBusy=true;$("translation-status").textContent="Getting the Persian translation…";$("translation-result").classList.remove("visible");
+ document.querySelectorAll(".answer").forEach(b=>b.disabled=true);$("continue").disabled=true;update();
+ try{
+  const translated=await requestPersianTranslation(textToTranslate);
+  scores[active]-=5;$("translation-result").textContent=translated;$("translation-result").classList.add("visible");$("translation-status").textContent="Translation purchased for 5 Honour.";
+ }catch(error){
+  $("translation-status").textContent="Translation could not be retrieved. No Honour was charged. Check your internet connection and try again.";
+ }finally{
+  translationBusy=false;document.querySelectorAll(".answer").forEach(b=>{b.disabled=!pending||pending.done});$("continue").disabled=false;update();
+ }
+}
+function renderPostGameTranslations(){
+ const panel=$("postgame-translations"),list=$("postgame-translation-list"),button=$("translate-saved-button");
+ if(!savedTranslations.length){panel.classList.add("hidden");return}
+ panel.classList.remove("hidden");list.innerHTML="";
+ for(const item of savedTranslations){
+  const card=document.createElement("div");card.className="saved-translation-item";
+  const source=document.createElement("div");source.className="saved-translation-source";source.textContent=item.text;card.appendChild(source);
+  const owner=document.createElement("div");owner.className="saved-translation-owner";owner.textContent="Saved by "+item.owner;card.appendChild(owner);
+  if(item.translation){const fa=document.createElement("div");fa.className="saved-translation-fa";fa.lang="fa";fa.dir="rtl";fa.textContent=item.translation;card.appendChild(fa)}
+  else if(item.error){const err=document.createElement("div");err.className="saved-translation-error";err.textContent=item.error;card.appendChild(err)}
+  else{const waiting=document.createElement("div");waiting.className="translation-status";waiting.textContent="Translation not yet retrieved.";card.appendChild(waiting)}
+  list.appendChild(card);
+ }
+ button.disabled=postGameTranslationBusy||savedTranslations.every(item=>!!item.translation);
+ button.textContent=postGameTranslationBusy?"Translating…":savedTranslations.every(item=>!!item.translation)?"All translations retrieved":"Translate saved items";
+}
+async function translateSavedItems(){
+ if(postGameTranslationBusy||!savedTranslations.length)return;
+ postGameTranslationBusy=true;$("postgame-translation-status").textContent="Retrieving Persian translations…";renderPostGameTranslations();
+ let translatedCount=0,failedCount=0;
+ for(const item of savedTranslations){
+  if(item.translation)continue;
+  try{item.translation=await requestPersianTranslation(item.text);item.error="";translatedCount++}
+  catch(error){item.error="Translation unavailable. You can try again when you are online.";failedCount++}
+  renderPostGameTranslations();
+  await new Promise(resolve=>setTimeout(resolve,450));
+ }
+ postGameTranslationBusy=false;
+ $("postgame-translation-status").textContent=failedCount?`${translatedCount} translated; ${failedCount} could not be translated. You can retry the failed items.`:`All ${translatedCount} saved item(s) translated. These translations did not cost Honour.`;
+ renderPostGameTranslations();
+}
+
+function answer(opt){
+ if(!pending||pending.done||translationBusy)return;
+ let correct=opt===pending.q.a;document.querySelectorAll(".answer").forEach(b=>b.disabled=true);
+ let c=pending.c;let r=0;while(r<5&&board[r][c]!==0)r++;
+ if(correct){
+  if(r<5&&!pending.trapdoor)board[r][c]=active+1;
+  scores[active]+=1;
+  if(pending.trapdoor){$("feedback").textContent="Correct! You earned 1 Honour, but your marker fell through a hidden trapdoor."}
+  else{$("feedback").textContent="Correct! "+pending.q.a+" is part of "+pending.p[0]+"’s heritage."}
+  $("feedback").className="feedback correct";showProvinceMapAnimation(pending.p[0],active);
+ }else{$("feedback").textContent="Not quite. The answer was: "+pending.q.a+". No marker this turn.";$("feedback").className="feedback wrong"}
+ pending.done=true;$("translate-button").disabled=true;$("translation-text").disabled=true;
+ update();if(correct&&win(active)){end(active===0?(mode==="pvp"?"Player 1":"You"):(mode==="pvp"?"Player 2":"AI")+" wins with four in a row!");return}
+ if(board.every(row=>row.every(x=>x!==0))){end(scores[0]===scores[1]?"It’s a draw!":(scores[0]>scores[1]?(mode==="pvp"?"Player 1":"You"):(mode==="pvp"?"Player 2":"AI"))+" wins on Honour!");return}
+ $("continue").classList.remove("hidden");
+}
+function win(p){for(let r=0;r<5;r++)for(let c=0;c<6;c++)if(board[r][c]===p+1){for(let [dr,dc] of [[0,1],[1,0],[1,1],[1,-1]]){let n=1;for(let k=1;k<4;k++){let rr=r+dr*k,cc=c+dc*k;if(rr<0||rr>=5||cc<0||cc>=6||board[rr][cc]!==p+1)break;n++}if(n>=4)return true}}return false}
+function end(msg){gameOver=true;$("questiontitle").textContent="Game over";$("questionprompt").textContent=msg;$("answers").innerHTML="";$("continue").classList.add("hidden");$("translation-tip").classList.add("hidden");renderPostGameTranslations()}
+function next(){
+ if(!pending||!pending.done||translationBusy)return;
+ pending=null;turn++;active=1-active;advanceTrapdoorAfterMove();
+ $("answers").innerHTML="";$("feedback").textContent="";$("feedback").className="feedback";$("continue").classList.add("hidden");
+ $("translation-tip").classList.add("hidden");$("translation-result").classList.remove("visible");$("translation-result").textContent="";$("translation-status").textContent="";$("translation-text").value="";$("translation-text").disabled=false;
+ update();$("questiontitle").textContent=mode==="pvp"?`Player ${active+1}’s move`:active===0?"Your move":"AI’s move";
+ $("questionprompt").textContent=mode==="pvp"?`Player ${active+1}, choose a column to draw a new province question.`:active===0?"Choose a column to draw a new province question.":"The AI is choosing its column.";
+ if(mode==="ai"&&active===1)setTimeout(aiMove,650)
+}
+function legalColumns(state=board){
+ return [0,1,2,3,4,5].filter(c=>state[4][c]===0);
+}
+function dropForSearch(state,column,player){const next=state.map(row=>row.slice());let r=0;while(r<5&&next[r][column]!==0)r++;if(r<5)next[r][column]=player;return next}
+function hasFourOn(state,player){
+ for(let r=0;r<5;r++)for(let c=0;c<6;c++)if(state[r][c]===player){
+  for(const [dr,dc] of [[0,1],[1,0],[1,1],[1,-1]]){let count=1;for(let k=1;k<4;k++){const rr=r+dr*k,cc=c+dc*k;if(rr<0||rr>=5||cc<0||cc>=6||state[rr][cc]!==player)break;count++}if(count===4)return true}
+ }
+ return false;
+}
+function orderedColumns(state){
+ return [2,3,1,4,0,5].filter(c=>state[4][c]===0);
+}
+function evaluateBoard(state){
+ let score=0;
+ const weights=[0,5,45,450,100000];
+ const windows=[];
+ for(let r=0;r<5;r++)for(let c=0;c<6;c++){
+  if(c<=2)windows.push([[r,c],[r,c+1],[r,c+2],[r,c+3]]);
+  if(r<=1)windows.push([[r,c],[r+1,c],[r+2,c],[r+3,c]]);
+  if(r<=1&&c<=2)windows.push([[r,c],[r+1,c+1],[r+2,c+2],[r+3,c+3]]);
+  if(r<=1&&c>=3)windows.push([[r,c],[r+1,c-1],[r+2,c-2],[r+3,c-3]]);
+ }
+ for(const cells of windows){let ai=0,human=0,empty=0;for(const [r,c] of cells){if(state[r][c]===2)ai++;else if(state[r][c]===1)human++;else empty++}
+  if(ai&& !human)score+=weights[ai];else if(human&&!ai)score-=weights[human]*(human===3?1.3:1);
+ }
+ for(let r=0;r<5;r++){if(state[r][2]===2||state[r][3]===2)score+=4;if(state[r][2]===1||state[r][3]===1)score-=4}
+ return score;
+}
+function minimax(state,depth,maximizing,alpha,beta){
+ if(hasFourOn(state,2))return 100000+depth;
+ if(hasFourOn(state,1))return -100000-depth;
+ const moves=orderedColumns(state);
+ if(depth===0||moves.length===0)return evaluateBoard(state);
+ if(maximizing){let best=-Infinity;for(const c of moves){const value=minimax(dropForSearch(state,c,2),depth-1,false,alpha,beta);best=Math.max(best,value);alpha=Math.max(alpha,best);if(beta<=alpha)break}return best}
+ let best=Infinity;for(const c of moves){const value=minimax(dropForSearch(state,c,1),depth-1,true,alpha,beta);best=Math.min(best,value);beta=Math.min(beta,best);if(beta<=alpha)break}return best;
+}
+function chooseAIColumn(){
+ const moves=legalColumns();if(!moves.length)return -1;
+ if(aiDifficulty==="easy")return moves[Math.floor(Math.random()*moves.length)];
+ // Medium and Hard always take a winning move or block an immediate human win.
+ for(const c of moves)if(hasFourOn(dropForSearch(board,c,2),2))return c;
+ for(const c of moves)if(hasFourOn(dropForSearch(board,c,1),1))return c;
+ const depth=aiDifficulty==="hard"?5:3;
+ let best=-Infinity,choices=[];
+ for(const c of orderedColumns(board)){
+  const candidate=dropForSearch(board,c,2);
+  const value=minimax(candidate,depth-1,false,-Infinity,Infinity);
+  if(value>best){best=value;choices=[c]}else if(value===best)choices.push(c);
+ }
+ return choices[Math.floor(Math.random()*choices.length)];
+}
+function aiMove(){
+ if(gameOver||pending||mode!=="ai")return;
+ const c=chooseAIColumn();if(c<0)return;
+ let r=0;while(r<5&&board[r][c]!==0)r++;
+ const fellThrough=(c===trapdoorColumn);
+ if(r>=5)return;
+ if(!fellThrough)board[r][c]=2;
+ scores[1]++;turn++;advanceTrapdoorAfterMove();
+ if(win(1)){update();end("The AI connects four. Start a new game to play again.");return}
+ if(board.every(row=>row.every(x=>x!==0))){update();end(scores[0]===scores[1]?"It’s a draw!":scores[0]>scores[1]?"You win on Honour!":"AI wins on Honour!");return}
+ active=0;update();$("questiontitle").textContent="Your move";
+ $("questionprompt").textContent=fellThrough?"The AI's marker fell through a hidden trapdoor. Choose a column for your next province question.":`The AI chose column ${c+1}. Choose a column for your next province question.`;
+}
+document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{if(b.dataset.tab==="home"){showHome();return}showApp(b.dataset.tab)});
+function syncModeControls(){
+ $("ai-settings").classList.toggle("hidden",mode!=="ai");
+ $("name2").textContent=(mode==="pvp"?"Player 2":"AI")+" · Honour";
+}
+document.querySelectorAll(".mode").forEach(b=>b.onclick=()=>{if(translationBusy)return;mode=b.dataset.mode;document.querySelectorAll(".mode").forEach(x=>x.classList.toggle("active",x===b));syncModeControls();reset();animateNewGame()});
+$("ai-difficulty").onchange=e=>{if(translationBusy)return;aiDifficulty=e.target.value;const labels={easy:"Easy makes casual, unpredictable moves.",medium:"Medium spots immediate wins, blocks threats and plans a few moves ahead.",hard:"Hard searches several moves ahead and prioritises strong threats."};$("difficulty-help").textContent=labels[aiDifficulty];reset();animateNewGame()};
+$("start-game").onclick=()=>{if(translationBusy)return;showApp("game");syncModeControls();reset();animateNewGame()};
+$("home-howto").onclick=()=>showApp("rules");
+$("newgame").onclick=()=>{if(translationBusy)return;reset();animateNewGame()};$("continue").onclick=next;$("translate-button").onclick=translateCurrentText;$("save-translation-button").onclick=saveTranslationForLater;$("translate-saved-button").onclick=translateSavedItems;
+$("provincegrid").innerHTML=provinces.map(p=>`<div class="province"><b>${p[0]}</b><small>${p[3]}<br>${p[4]}</small></div>`).join("");
+syncModeControls();
+reset();
+</script></body></html>
